@@ -79,5 +79,29 @@ export const api = {
     const res = await fetch(`${API_URL}/api/stats`);
     if (!res.ok) throw new Error('Failed to fetch stats');
     return res.json();
+  },
+
+  async getCalendarEvents() {
+    const res = await fetch(`${API_URL}/api/calendar-events`);
+    if (!res.ok) throw new Error('Failed to fetch calendar events');
+    return res.json();
+  },
+
+  async getCommunications() {
+    const res = await fetch(`${API_URL}/api/communications`);
+    if (!res.ok) throw new Error('Failed to fetch communications');
+    return res.json();
+  },
+
+  async getDocuments() {
+    const res = await fetch(`${API_URL}/api/documents`);
+    if (!res.ok) throw new Error('Failed to fetch documents');
+    return res.json();
+  },
+
+  async getAnalytics() {
+    const res = await fetch(`${API_URL}/api/analytics`);
+    if (!res.ok) throw new Error('Failed to fetch analytics');
+    return res.json();
   }
 };

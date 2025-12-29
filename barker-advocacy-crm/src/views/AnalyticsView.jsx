@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   BarChart3,
   TrendingUp,
@@ -25,10 +25,36 @@ import {
   LineChart as RechartsLineChart,
   Line
 } from 'recharts'
-import { analytics, pipelineColors } from '../data/sampleData'
+import { api } from '../api'
+
+const pipelineColors = [
+  '#1e3a8a', '#1d4ed8', '#2563eb', '#3b82f6',
+  '#60a5fa', '#93c5fd', '#bfdbfe', '#dbeafe'
+]
 
 export default function AnalyticsView() {
   const [timeRange, setTimeRange] = useState('90days')
+  const [analytics, setAnalytics] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  const loadData = async () => {
+    try {
+      const data = await api.getAnalytics()
+      setAnalytics(data)
+      setLoading(false)
+    } catch (err) {
+      console.error('Error loading analytics:', err)
+      setLoading(false)
+    }
+  }
+
+  if (loading || !analytics) {
+    return <p className="text-sm text-slate-500">Loading analytics...</p>
+  }
 
   const handlePrint = () => {
     if (typeof window !== 'undefined') {
@@ -93,12 +119,12 @@ export default function AnalyticsView() {
             description: `${analytics.avgDaysToClose.previous} days last quarter`
           },
           {
-            title: "Lead Conversion",
-            value: `${analytics.leadConversion[analytics.leadConversion.length - 1].rate}%`,
-            change: `+${analytics.leadConversion[analytics.leadConversion.length - 1].rate - analytics.leadConversion[0].rate}%`,
+            title: "Active Deals",
+            value: analytics.activeDeals?.toString() || '0',
+            change: `+${analytics.activeDeals || 0}`,
             icon: User,
             color: "amber",
-            description: `${analytics.leadConversion[0].rate}% 6 months ago`
+            description: `${analytics.totalDeals || 0} completed`
           },
           {
             title: "Avg. Offer to Asking",
@@ -164,22 +190,23 @@ export default function AnalyticsView() {
         <div className="bg-white rounded-xl shadow p-6 border border-slate-200">
           <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center">
             <BarChart3 className="h-5 w-5 text-indigo-600 mr-2" />
-            Deal Volume & Status
+            Deal Summary
           </h2>
-          <div className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={analytics.dealVolume}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis dataKey="month" stroke="#4b5563" />
-                <YAxis stroke="#4b5563" />
-                <Tooltip
-                  contentStyle={{ backgroundColor: 'white', border: '1px solid #e2e8f0', borderRadius: '8px' }}
-                />
-                <Legend />
-                <Bar dataKey="closed" fill="#1e40af" radius={[4, 4, 0, 0]} name="Completed" />
-                <Bar dataKey="active" fill="#3b82f6" radius={[4, 4, 0, 0]} name="Active" />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="h-80 flex flex-col justify-center items-center">
+            <div className="grid grid-cols-3 gap-8 text-center">
+              <div>
+                <p className="text-4xl font-bold text-indigo-700">{analytics.totalDeals || 0}</p>
+                <p className="text-sm text-slate-500 mt-1">Completed Deals</p>
+              </div>
+              <div>
+                <p className="text-4xl font-bold text-blue-600">{analytics.activeDeals || 0}</p>
+                <p className="text-sm text-slate-500 mt-1">Active Deals</p>
+              </div>
+              <div>
+                <p className="text-4xl font-bold text-amber-600">{(analytics.totalDeals || 0) + (analytics.activeDeals || 0)}</p>
+                <p className="text-sm text-slate-500 mt-1">Total Deals</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -190,76 +217,55 @@ export default function AnalyticsView() {
             Risk Distribution
           </h2>
           <div className="h-80 flex items-center justify-center">
-            <ResponsiveContainer width="100%" height="100%">
-              <RechartsPieChart>
-                <Pie
-                  data={analytics.riskDistribution}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  outerRadius={100}
-                  fill="#8884d8"
-                  dataKey="value"
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                >
-                  {analytics.riskDistribution.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  contentStyle={{ backgroundColor: 'white', border: '1px solid #e2e8f0', borderRadius: '8px' }}
-                />
-              </RechartsPieChart>
-            </ResponsiveContainer>
+            {analytics.riskDistribution && analytics.riskDistribution.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <RechartsPieChart>
+                  <Pie
+                    data={analytics.riskDistribution}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    outerRadius={100}
+                    fill="#8884d8"
+                    dataKey="value"
+                    label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                  >
+                    {analytics.riskDistribution.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{ backgroundColor: 'white', border: '1px solid #e2e8f0', borderRadius: '8px' }}
+                  />
+                </RechartsPieChart>
+              </ResponsiveContainer>
+            ) : (
+              <p className="text-sm text-slate-500">No risk data available</p>
+            )}
           </div>
         </div>
 
-        {/* Pipeline Distribution */}
-        <div className="bg-white rounded-xl shadow p-6 border border-slate-200">
-          <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center">
-            <BarChart3 className="h-5 w-5 text-indigo-600 mr-2" />
-            Pipeline Distribution
-          </h2>
-          <div className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={analytics.pipelineStats} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis type="number" stroke="#4b5563" />
-                <YAxis dataKey="stage" type="category" width={150} stroke="#4b5563" />
-                <Tooltip
-                  contentStyle={{ backgroundColor: 'white', border: '1px solid #e2e8f0', borderRadius: '8px' }}
-                />
-                <Bar dataKey="count" fill="#1e40af" radius={[0, 4, 4, 0]}>
-                  {analytics.pipelineStats.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={pipelineColors[index % pipelineColors.length]} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
       </div>
 
-      {/* Lead Sources */}
-      <div className="bg-white rounded-xl shadow p-6 border border-slate-200">
-        <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center">
-          <PieChart className="h-5 w-5 text-indigo-600 mr-2" />
-          Lead Source Performance
-        </h2>
-        <div className="h-80">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={analytics.leadSources}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="source" stroke="#4b5563" />
-              <YAxis stroke="#4b5563" />
-              <Tooltip
-                contentStyle={{ backgroundColor: 'white', border: '1px solid #e2e8f0', borderRadius: '8px' }}
-              />
-              <Legend />
-              <Bar dataKey="count" fill="#1e40af" radius={[4, 4, 0, 0]} name="Leads Generated" />
-              <Bar dataKey="conversion" fill="#f59e0b" radius={[4, 4, 0, 0]} name="Conversion Rate %" />
-            </BarChart>
-          </ResponsiveContainer>
+      {/* Summary Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="bg-white rounded-xl shadow p-6 border border-slate-200">
+          <h2 className="text-lg font-semibold text-slate-900 mb-4">Lead Conversion</h2>
+          <p className="text-4xl font-bold text-indigo-700">{analytics.leadConversion || 0}</p>
+          <p className="text-sm text-slate-500 mt-2">Leads converted to clients</p>
+        </div>
+        <div className="bg-white rounded-xl shadow p-6 border border-slate-200">
+          <h2 className="text-lg font-semibold text-slate-900 mb-4">Deal Efficiency</h2>
+          <div className="flex justify-between items-center">
+            <div>
+              <p className="text-2xl font-bold text-emerald-600">{analytics.winRate.current}%</p>
+              <p className="text-xs text-slate-500">Win Rate</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-blue-600">{analytics.avgDaysToClose.current} days</p>
+              <p className="text-xs text-slate-500">Avg. Close Time</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

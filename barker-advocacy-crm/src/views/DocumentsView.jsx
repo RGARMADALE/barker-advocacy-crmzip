@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Folder,
   FileText,
@@ -10,26 +10,39 @@ import {
   Search,
   Tag
 } from 'lucide-react'
-import { documents, clients } from '../data/sampleData'
+import { api } from '../api'
 
 export default function DocumentsView() {
   const [activeTab, setActiveTab] = useState('templates')
   const [searchQuery, setSearchQuery] = useState('')
+  const [documents, setDocuments] = useState([])
+  const [loading, setLoading] = useState(true)
 
-  const filteredTemplates = documents.templates.filter(doc =>
-    doc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    doc.category.toLowerCase().includes(searchQuery.toLowerCase())
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  const loadData = async () => {
+    try {
+      const data = await api.getDocuments()
+      setDocuments(data)
+      setLoading(false)
+    } catch (err) {
+      console.error('Error loading documents:', err)
+      setLoading(false)
+    }
+  }
+
+  const filteredTemplates = documents.filter(doc =>
+    doc.category && doc.name.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
-  const filteredReceived = documents.received.filter(doc =>
-    doc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    doc.client.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    doc.type.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredReceived = documents.filter(doc =>
+    !doc.shared && doc.name.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
-  const filteredShared = documents.shared.filter(doc =>
-    doc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    doc.client.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredShared = documents.filter(doc =>
+    doc.shared && doc.name.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
   return (
@@ -50,9 +63,9 @@ export default function DocumentsView() {
         <div className="border-b border-slate-200">
           <nav className="flex space-x-8 px-6">
             {[
-              { id: 'templates', label: 'Templates', count: documents.templates.length },
-              { id: 'received', label: 'Received', count: documents.received.length },
-              { id: 'shared', label: 'Shared', count: documents.shared.length }
+              { id: 'templates', label: 'Templates', count: filteredTemplates.length },
+              { id: 'received', label: 'Received', count: filteredReceived.length },
+              { id: 'shared', label: 'Shared', count: filteredShared.length }
             ].map(tab => (
               <button
                 key={tab.id}
@@ -115,11 +128,11 @@ export default function DocumentsView() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800">
-                          {doc.category}
+                          {doc.category || 'Uncategorized'}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{doc.date}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{doc.downloads}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{doc.doc_date}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{doc.downloads || 0}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <button className="text-amber-600 hover:text-amber-800 flex items-center">
                           <Download className="h-4 w-4 mr-1" />
@@ -159,13 +172,13 @@ export default function DocumentsView() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{doc.client}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{doc.client_name || 'N/A'}</td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                          {doc.type}
+                          {doc.doc_type || 'General'}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{doc.date}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{doc.doc_date}</td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         {doc.shared ? (
                           <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
@@ -219,9 +232,9 @@ export default function DocumentsView() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{doc.client}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{doc.date}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{doc.views}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{doc.client_name || 'N/A'}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{doc.doc_date}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{doc.views || 0}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <button className="text-indigo-600 hover:text-indigo-800 flex items-center">
                           <Eye className="h-4 w-4 mr-1" />

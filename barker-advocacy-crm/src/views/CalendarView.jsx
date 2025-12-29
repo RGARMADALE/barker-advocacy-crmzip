@@ -7,26 +7,30 @@ import {
   CheckCircle2,
   AlertCircle
 } from 'lucide-react'
-import { calendarEvents, tasks, clients, leads, generateCalendarEvents } from '../data/sampleData'
+import { api } from '../api'
 
 export default function CalendarView() {
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth())
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
-  const [allEvents, setAllEvents] = useState([...calendarEvents])
+  const [allEvents, setAllEvents] = useState([])
+  const [todayTasks, setTodayTasks] = useState([])
+  const [loading, setLoading] = useState(true)
 
-  // Auto-generate events from leads and clients
   useEffect(() => {
-    const autoEvents = []
-    leads.forEach(lead => {
-      if (lead.stage !== 'Lost/Unqualified') {
-        autoEvents.push(...generateCalendarEvents(lead, 'lead'))
-      }
-    })
-    clients.forEach(client => {
-      autoEvents.push(...generateCalendarEvents(client, 'client'))
-    })
-    setAllEvents([...calendarEvents, ...autoEvents])
+    loadData()
   }, [])
+
+  const loadData = async () => {
+    try {
+      const [eventsData, tasksData] = await Promise.all([api.getCalendarEvents(), api.getTasks()])
+      setAllEvents(eventsData)
+      setTodayTasks(tasksData)
+      setLoading(false)
+    } catch (err) {
+      console.error('Error loading calendar data:', err)
+      setLoading(false)
+    }
+  }
 
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate()
   const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay()
@@ -67,11 +71,10 @@ export default function CalendarView() {
 
   const getEventsForDay = (day) => {
     const dateStr = `${day.year}-${String(day.month + 1).padStart(2, '0')}-${String(day.date).padStart(2, '0')}`
-    return allEvents.filter(e => e.date === dateStr)
+    return allEvents.filter(e => e.event_date === dateStr)
   }
 
-  const todayEvents = allEvents.filter(e => e.date === todayStr)
-  const todayTasks = tasks.filter(t => t.due === todayStr || t.due === 'Today')
+  const todayEvents = allEvents.filter(e => e.event_date === todayStr)
 
   const printSchedule = () => {
     if (typeof window === 'undefined') return
@@ -103,7 +106,7 @@ export default function CalendarView() {
             <div class="section-title">📅 Today's Calendar Events</div>
             ${todayEvents.length > 0 ? todayEvents.map(event => `
               <div class="event">
-                <div class="event-time">${event.time} - ${event.title}</div>
+                <div class="event-time">${event.event_time} - ${event.title}</div>
                 <div class="event-details">${event.notes || 'No additional notes'}</div>
               </div>
             `).join('') : '<div class="event-details">No scheduled events for today</div>'}
@@ -112,9 +115,9 @@ export default function CalendarView() {
             <div class="section-title">✅ Today's Tasks</div>
             ${todayTasks.length > 0 ? todayTasks.map(task => `
               <div class="task">
-                <div class="task-due">Due: ${task.due} | Priority: ${task.priority}</div>
+                <div class="task-due">Due: ${task.due_date ? new Date(task.due_date).toLocaleDateString() : 'N/A'} | Priority: ${task.priority}</div>
                 <div class="task-title">${task.title}</div>
-                <div class="task-details">Related to: ${task.relatedTo} | Assigned to: ${task.assignedTo}</div>
+                <div class="task-details">Related to: ${task.related_to} | Assigned to: ${task.assigned_to}</div>
               </div>
             `).join('') : '<div class="event-details">No tasks due today</div>'}
           </div>
@@ -215,13 +218,13 @@ export default function CalendarView() {
                     <div
                       key={event.id}
                       className={`text-xs p-1 rounded ${
-                        event.type === 'inspection' ? 'bg-blue-100 text-blue-800' :
-                        event.type === 'deadline' ? 'bg-red-100 text-red-800' :
-                        event.type === 'task' ? 'bg-amber-100 text-amber-800' :
+                        event.event_type === 'inspection' ? 'bg-blue-100 text-blue-800' :
+                        event.event_type === 'deadline' ? 'bg-red-100 text-red-800' :
+                        event.event_type === 'task' ? 'bg-amber-100 text-amber-800' :
                         'bg-indigo-100 text-indigo-800'
                       }`}
                     >
-                      <div className="font-medium">{event.time}</div>
+                      <div className="font-medium">{event.event_time}</div>
                       <div className="truncate">{event.title}</div>
                     </div>
                   ))}
@@ -261,7 +264,7 @@ export default function CalendarView() {
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 mt-1">
-                    {task.relatedTo} • {task.assignedTo}
+                    {task.related_to} • {task.assigned_to}
                   </p>
                 </div>
               </div>
