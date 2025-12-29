@@ -8,6 +8,10 @@ import {
 import { api } from './api'
 import KanbanBoard from './components/KanbanBoard'
 import ClientDetailView from './components/ClientDetailView'
+import CalendarView from './views/CalendarView'
+import CommunicationsView from './views/CommunicationsView'
+import DocumentsView from './views/DocumentsView'
+import AnalyticsView from './views/AnalyticsView'
 
 const STAT_COLOR_CLASSES = {
   navy: { border: 'border-l-indigo-700', bg: 'bg-indigo-100', iconText: 'text-indigo-700' },
@@ -334,7 +338,11 @@ export default function App() {
             { id: 'dashboard', icon: Home, label: 'Dashboard' },
             { id: 'leads', icon: User, label: 'Leads' },
             { id: 'clients', icon: Users, label: 'Clients' },
-            { id: 'deals', icon: Building2, label: 'Deals Pipeline' }
+            { id: 'deals', icon: Building2, label: 'Deals Pipeline' },
+            { id: 'calendar', icon: CalendarIcon, label: 'Calendar' },
+            { id: 'communications', icon: MessageSquare, label: 'Communications' },
+            { id: 'documents', icon: Folder, label: 'Documents' },
+            { id: 'analytics', icon: BarChart3, label: 'Analytics' }
           ].map(item => (
             <button key={item.id} onClick={() => setActiveView(item.id)} className={`w-full flex items-center space-x-3 px-4 py-2 rounded-lg transition ${activeView === item.id ? 'bg-amber-400 text-indigo-900 font-semibold' : 'text-indigo-100 hover:bg-indigo-700'}`}>
               <item.icon className="h-5 w-5" /><span>{item.label}</span>
@@ -354,6 +362,10 @@ export default function App() {
           {activeView === 'leads' && <LeadsView leads={leads} onStageChange={handleLeadStageChange} onNewLead={() => setShowNewLeadModal(true)} />}
           {activeView === 'clients' && <ClientsView clients={clients} onNewClient={() => setShowNewClientModal(true)} />}
           {activeView === 'deals' && <div><h1 className="text-2xl font-bold mb-4">Deals Pipeline</h1><KanbanBoard items={deals} stages={['Lead Qualified', 'Strategy Session', 'Active Search', 'Property Shortlisted', 'Inspection Completed', 'Offer Submitted', 'Under Contract', 'Completed']} title="" onStageChange={handleDealStageChange} /></div>}
+          {activeView === 'calendar' && <CalendarView />}
+          {activeView === 'communications' && <CommunicationsView />}
+          {activeView === 'documents' && <DocumentsView />}
+          {activeView === 'analytics' && <AnalyticsView />}
         </main>
       </div>
 
