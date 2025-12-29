@@ -4,17 +4,21 @@
   "description": "Professional Buyer Representation CRM for Melbourne, Victoria, Australia",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node server/index.js & vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "server": "node server/index.js"
   },
   "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
+    "cors": "^2.8.5",
+    "date-fns": "^2.30.0",
+    "express": "^4.22.1",
     "framer-motion": "^10.16.16",
     "lucide-react": "^0.294.0",
-    "recharts": "^2.10.3",
-    "date-fns": "^2.30.0"
+    "pg": "^8.16.3",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "recharts": "^2.10.3"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.2.1",
