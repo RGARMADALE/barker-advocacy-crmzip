@@ -21,6 +21,34 @@ import {
 export default function ClientDetailView({ client, onBack }) {
   if (!client) return null
 
+  // Provide default data for fields not yet in database
+  const defaultData = {
+    strategy: 'First-home buyer seeking investment property',
+    mustHaves: ['2+ bedrooms', 'Secure parking', 'Outdoor space'],
+    niceToHaves: ['Gym', 'Pool', 'Concierge service'],
+    dealBreakers: ['Flight path noise', 'West facing aspect', 'High body corporate'],
+    riskFactors: ['Tight timeframe', 'Finance pre-approval pending', 'First-time buyer nervousness', 'Competitive market in target suburbs'],
+    timeline: {
+      initialContact: '2025-12-20',
+      strategySession: '2025-12-22',
+      firstPropertyViewed: '2025-12-24',
+      firstOffer: '2025-12-29',
+      expectedSettlement: '2026-02-28'
+    },
+    income: '$120K + $15K bonus',
+    deposit: '$250K (savings + family gift)',
+    financeType: 'Principal & Interest',
+    lvr: '80%',
+    timeframe: '30 days',
+    propertyType: ['Apartment', 'Townhouse'],
+    targetSuburbs: ['Richmond', 'South Yarra', 'Prahran'],
+    documents: ['Pre-approval letter', 'ID documents', 'Offer template', 'Market analysis report', 'Comparable sales data'],
+    notes: 'Very motivated buyer, quick decision maker',
+    deals: 2
+  }
+
+  const displayClient = { ...defaultData, ...client }
+
   return (
     <div className="max-w-6xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden border border-slate-200">
       {/* Header */}
@@ -35,7 +63,7 @@ export default function ClientDetailView({ client, onBack }) {
                 <h2 className="text-2xl font-bold text-white">{client.name}</h2>
                 <div className="mt-1 flex items-center text-amber-100 text-sm">
                   <User className="h-4 w-4 mr-1" />
-                  <span>{client.occupation}</span>
+                  <span>{client.occupation || 'Professional'}</span>
                   <span className="mx-2">•</span>
                   <span className="px-2 py-0.5 bg-amber-400/20 text-amber-100 rounded text-xs font-medium">
                     {client.framework}
@@ -57,7 +85,7 @@ export default function ClientDetailView({ client, onBack }) {
               client.priority === "High" ? "bg-amber-900/50 text-amber-200" :
               "bg-emerald-900/50 text-emerald-200"
             }`}>
-              {client.priority} Priority
+              {client.priority || 'Medium'} Priority
             </span>
             <span className="px-3 py-1 rounded-full text-sm font-medium bg-indigo-800/50 text-indigo-100">
               {client.status}
@@ -76,7 +104,7 @@ export default function ClientDetailView({ client, onBack }) {
               Buying Strategy & Goals
             </h3>
             <p className="text-slate-700 pl-7 bg-amber-50 p-4 rounded-lg border-l-4 border-amber-400">
-              {client.strategy}
+              {displayClient.strategy}
             </p>
           </div>
 
@@ -93,7 +121,7 @@ export default function ClientDetailView({ client, onBack }) {
                   Must Haves
                 </h4>
                 <ul className="space-y-1">
-                  {client.mustHaves.map((item, index) => (
+                  {displayClient.mustHaves.map((item, index) => (
                     <li key={index} className="flex items-start text-sm text-slate-700">
                       <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 mr-2 flex-shrink-0" />
                       <span>{item}</span>
@@ -107,7 +135,7 @@ export default function ClientDetailView({ client, onBack }) {
                   Nice to Haves
                 </h4>
                 <ul className="space-y-1">
-                  {client.niceToHaves.map((item, index) => (
+                  {displayClient.niceToHaves.map((item, index) => (
                     <li key={index} className="flex items-start text-sm text-slate-700">
                       <ThumbsUp className="h-4 w-4 text-amber-500 mt-0.5 mr-2 flex-shrink-0" />
                       <span>{item}</span>
@@ -121,7 +149,7 @@ export default function ClientDetailView({ client, onBack }) {
                   Deal Breakers
                 </h4>
                 <ul className="space-y-1">
-                  {client.dealBreakers.map((item, index) => (
+                  {displayClient.dealBreakers.map((item, index) => (
                     <li key={index} className="flex items-start text-sm text-slate-700">
                       <X className="h-4 w-4 text-red-500 mt-0.5 mr-2 flex-shrink-0" />
                       <span>{item}</span>
@@ -139,7 +167,7 @@ export default function ClientDetailView({ client, onBack }) {
               Risk Assessment
             </h3>
             <div className="pl-7 space-y-3">
-              {client.riskFactors.map((risk, index) => (
+              {displayClient.riskFactors.map((risk, index) => (
                 <div key={index} className="bg-red-50 p-3 rounded-lg border-l-4 border-red-500">
                   <div className="flex items-start">
                     <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 mr-2 flex-shrink-0" />
@@ -157,7 +185,7 @@ export default function ClientDetailView({ client, onBack }) {
               Timeline & Milestones
             </h3>
             <div className="pl-7 relative border-l-2 border-indigo-200">
-              {Object.entries(client.timeline).map(([key, value], index) => (
+              {Object.entries(displayClient.timeline).map(([key, value], index) => (
                 <div key={index} className="mb-4 relative">
                   <span className="absolute -left-4 w-8 h-8 bg-amber-400 rounded-full flex items-center justify-center text-indigo-900 font-bold text-sm">
                     {index + 1}
@@ -182,19 +210,19 @@ export default function ClientDetailView({ client, onBack }) {
             <div className="space-y-3 text-sm">
               <div>
                 <p className="text-slate-500">Annual Income</p>
-                <p className="font-medium text-indigo-800">{client.income}</p>
+                <p className="font-medium text-indigo-800">{displayClient.income}</p>
               </div>
               <div>
                 <p className="text-slate-500">Available Deposit</p>
-                <p className="font-medium text-indigo-800">{client.deposit}</p>
+                <p className="font-medium text-indigo-800">{displayClient.deposit}</p>
               </div>
               <div>
                 <p className="text-slate-500">Finance Type</p>
-                <p className="font-medium text-indigo-800">{client.financeType}</p>
+                <p className="font-medium text-indigo-800">{displayClient.financeType}</p>
               </div>
               <div>
                 <p className="text-slate-500">LVR</p>
-                <p className="font-medium text-indigo-800">{client.lvr}</p>
+                <p className="font-medium text-indigo-800">{displayClient.lvr}</p>
               </div>
               <div>
                 <p className="text-slate-500">Budget Range</p>
@@ -202,7 +230,7 @@ export default function ClientDetailView({ client, onBack }) {
               </div>
               <div>
                 <p className="text-slate-500">Timeframe</p>
-                <p className="font-medium text-indigo-800">{client.timeframe}</p>
+                <p className="font-medium text-indigo-800">{displayClient.timeframe}</p>
               </div>
             </div>
           </div>
@@ -214,7 +242,7 @@ export default function ClientDetailView({ client, onBack }) {
               <div>
                 <p className="text-slate-500">Property Types</p>
                 <div className="mt-1 flex flex-wrap gap-1">
-                  {client.propertyType.map((type, index) => (
+                  {displayClient.propertyType.map((type, index) => (
                     <span key={index} className="px-2 py-0.5 bg-amber-100 text-amber-800 text-xs rounded-full">
                       {type}
                     </span>
@@ -224,7 +252,7 @@ export default function ClientDetailView({ client, onBack }) {
               <div>
                 <p className="text-slate-500">Target Suburbs</p>
                 <div className="mt-1 flex flex-wrap gap-1">
-                  {client.targetSuburbs.map((suburb, index) => (
+                  {displayClient.targetSuburbs.map((suburb, index) => (
                     <span key={index} className="px-2 py-0.5 bg-indigo-100 text-indigo-800 text-xs rounded-full">
                       {suburb}
                     </span>
@@ -238,10 +266,10 @@ export default function ClientDetailView({ client, onBack }) {
           <div>
             <h3 className="text-lg font-semibold text-slate-900 flex items-center mb-3">
               <FileText className="h-5 w-5 text-slate-600 mr-2" />
-              Documents ({client.documents.length})
+              Documents ({displayClient.documents.length})
             </h3>
             <div className="space-y-2">
-              {client.documents.map((doc, index) => (
+              {displayClient.documents.map((doc, index) => (
                 <div key={index} className="flex items-center justify-between p-2 bg-slate-50 rounded border border-slate-200">
                   <span className="text-sm font-medium text-slate-800">{doc}</span>
                   <Eye className="h-4 w-4 text-indigo-600 cursor-pointer hover:text-amber-500" />
@@ -263,7 +291,7 @@ export default function ClientDetailView({ client, onBack }) {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-600">Target Completion</span>
-                <span className="font-medium text-amber-700">{client.timeline.expectedSettlement}</span>
+                <span className="font-medium text-amber-700">{displayClient.timeline.expectedSettlement}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-600">Properties Reviewed</span>
@@ -271,16 +299,16 @@ export default function ClientDetailView({ client, onBack }) {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-600">Active Deals</span>
-                <span className="font-medium text-amber-700">{client.deals}</span>
+                <span className="font-medium text-amber-700">{displayClient.deals || 0}</span>
               </div>
             </div>
           </div>
 
           {/* Notes */}
-          {client.notes && (
+          {displayClient.notes && (
             <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
               <h3 className="text-sm font-semibold text-slate-900 mb-2">Agent Notes</h3>
-              <p className="text-sm text-slate-700">{client.notes}</p>
+              <p className="text-sm text-slate-700">{displayClient.notes}</p>
             </div>
           )}
         </div>

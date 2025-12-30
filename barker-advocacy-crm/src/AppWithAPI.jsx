@@ -219,7 +219,7 @@ function LeadsView({ leads, onStageChange, onNewLead }) {
   )
 }
 
-function ClientsView({ clients, onNewClient }) {
+function ClientsView({ clients, onNewClient, onViewClient }) {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
@@ -236,21 +236,61 @@ function ClientsView({ clients, onNewClient }) {
         <table className="min-w-full divide-y divide-slate-200">
           <thead className="bg-indigo-50">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600">Client</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600">Framework</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600">Contact</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600">Budget</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600">Status</th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Client</th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Framework</th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Contact</th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Budget</th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Priority</th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Status</th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Action</th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-slate-100">
             {clients.map(client => (
-              <tr key={client.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3 text-sm"><div className="font-semibold text-slate-900">{client.name}</div></td>
-                <td className="px-4 py-3 text-sm"><span className="px-2 inline-flex text-xs font-semibold rounded-full bg-amber-100 text-amber-800">{client.framework}</span></td>
-                <td className="px-4 py-3 text-sm"><div className="flex items-center text-slate-700"><Phone className="h-4 w-4 mr-1" />{client.phone}</div><div className="flex items-center text-xs text-slate-500 mt-1"><Mail className="h-3 w-3 mr-1" />{client.email}</div></td>
-                <td className="px-4 py-3 text-sm">{client.budget}</td>
-                <td className="px-4 py-3 text-sm"><span className="px-2 inline-flex text-xs font-semibold rounded-full bg-indigo-50 text-indigo-800">{client.status}</span></td>
+              <tr key={client.id} className="hover:bg-slate-50 transition-colors">
+                <td className="px-6 py-4 text-sm">
+                  <div className="font-semibold text-slate-900">{client.name}</div>
+                  <div className="text-xs text-slate-500 mt-0.5">{client.occupation || 'Professional'}</div>
+                </td>
+                <td className="px-6 py-4 text-sm">
+                  <span className="px-3 py-1 inline-flex text-xs font-semibold rounded-full bg-amber-100 text-amber-800">
+                    {client.framework}
+                  </span>
+                </td>
+                <td className="px-6 py-4 text-sm">
+                  <div className="flex items-center text-slate-700">
+                    <Phone className="h-4 w-4 mr-2 text-slate-400" />
+                    {client.phone}
+                  </div>
+                  <div className="flex items-center text-xs text-slate-500 mt-1">
+                    <Mail className="h-3 w-3 mr-2 text-slate-400" />
+                    {client.email}
+                  </div>
+                </td>
+                <td className="px-6 py-4 text-sm font-medium text-slate-900">{client.budget}</td>
+                <td className="px-6 py-4 text-sm">
+                  <span className={`px-3 py-1 inline-flex text-xs font-semibold rounded-full ${
+                    client.priority === 'High' ? 'bg-red-100 text-red-800' :
+                    client.priority === 'Critical' ? 'bg-red-200 text-red-900' :
+                    'bg-green-100 text-green-800'
+                  }`}>
+                    {client.priority || 'Medium'}
+                  </span>
+                </td>
+                <td className="px-6 py-4 text-sm">
+                  <span className="px-3 py-1 inline-flex text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                    {client.status}
+                  </span>
+                </td>
+                <td className="px-6 py-4 text-sm">
+                  <button 
+                    onClick={() => onViewClient(client)}
+                    className="flex items-center text-indigo-600 hover:text-indigo-700 font-medium"
+                  >
+                    <Eye className="h-4 w-4 mr-1" />
+                    View
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -262,6 +302,7 @@ function ClientsView({ clients, onNewClient }) {
 
 export default function App() {
   const [activeView, setActiveView] = useState('dashboard')
+  const [selectedClient, setSelectedClient] = useState(null)
   const [leads, setLeads] = useState([])
   const [clients, setClients] = useState([])
   const [deals, setDeals] = useState([])
@@ -381,7 +422,8 @@ export default function App() {
         <main className="flex-1 overflow-auto p-6">
           {activeView === 'dashboard' && <DashboardView stats={dashboardStats} leads={leads} tasks={tasks} />}
           {activeView === 'leads' && <LeadsView leads={leads} onStageChange={handleLeadStageChange} onNewLead={() => setShowNewLeadModal(true)} />}
-          {activeView === 'clients' && <ClientsView clients={clients} onNewClient={() => setShowNewClientModal(true)} />}
+          {activeView === 'clients' && !selectedClient && <ClientsView clients={clients} onNewClient={() => setShowNewClientModal(true)} onViewClient={setSelectedClient} />}
+          {activeView === 'clients' && selectedClient && <ClientDetailView client={selectedClient} onBack={() => setSelectedClient(null)} />}
           {activeView === 'deals' && <div><h1 className="text-2xl font-bold mb-4">Deals Pipeline</h1><KanbanBoard items={deals} stages={['Lead Qualified', 'Strategy Session', 'Active Search', 'Property Shortlisted', 'Inspection Completed', 'Offer Submitted', 'Under Contract', 'Completed']} title="" onStageChange={handleDealStageChange} /></div>}
           {activeView === 'calendar' && <CalendarView />}
           {activeView === 'communications' && <CommunicationsView />}
